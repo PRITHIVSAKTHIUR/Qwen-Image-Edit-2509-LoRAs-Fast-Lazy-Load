@@ -1,5 +1,3 @@
-# Dependabot configuration for Python dependencies managed by uv.
-
 version: 2
 updates:
   - package-ecosystem: "uv"
