@@ -17,6 +17,6 @@ dependencies = [
     "peft==0.22.0",
     "spaces>=0.51.3",
     "torch==2.12.0",
-    "torchvision==0.26.0",
+    "torchvision==0.27.0",
     "transformers==5.14.1",
 ]
