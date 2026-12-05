@@ -1,126 +1,143 @@
 # **[Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load](https://huggingface.co/spaces/prithivMLmods/Qwen-Image-Edit-2509-LoRAs-Fast)**
 
-> A Gradio-based demonstration for the Qwen/Qwen-Image-Edit-2509 model, featuring lazy-loaded LoRA adapters for fast, specialized image edits like photo-to-anime conversion, angle changes, lighting restoration, skin editing, and upscaling. Supports single-image inputs with descriptive prompts; adapters load on-demand to optimize memory. Enhanced with Flash Attention 3 for efficient inference.
+Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load is a high-performance image editing and style-transfer platform built on top of the `Qwen/Qwen-Image-Edit-2509` base model and an optimized transformer architecture (`prithivMLmods/Qwen-Image-Edit-Rapid-AIO-V4`). The application integrates Flash Attention 3 (`QwenDoubleStreamAttnProcessorFA3`) to achieve low VRAM footprints and accelerated 4-step image manipulation.
 
-## Features
+Using a **Lazy Loading** design for LoRA adapters, the system dynamically downloads and fuses task-specific adapters on demand—including Photo-to-Anime, Multiple Angles, Light Restoration, Relight, Multi-Angle Lighting, Edit Skin, Next Scene, Flat Log, and Upscaling. The web workspace is served via a custom, single-page web app built with a FastAPI backend server (`gradio.Server`) and a dark-mode frontend interface featuring a dual-view canvas, A/B comparison slider, history filmstrip, and interactive prompt suggestions.
 
-- **Lazy LoRA Loading**: 8 specialized adapters (e.g., Photo-to-Anime, Relight) download and activate only when selected, reducing initial load time.
-- **Single-Image Editing**: Upload one image and apply edits via prompts (e.g., "Transform into anime").
-- **Rapid Inference**: 4-step default generations with bfloat16 and optional Flash Attention 3; auto-resizes outputs to match aspect (multiples of 8).
-- **Advanced Controls**: Hidden accordion for seed randomization, guidance scale (1-10), and steps (1-50).
-- **Custom Theme**: OrangeRedTheme with gradients and responsive CSS for a clean UI.
-- **Examples**: 15 pre-loaded inputs for quick testing (e.g., multi-angle views, next-scene transitions).
-- **Queueing Support**: Up to 30 concurrent jobs with 300s cache for smooth usage.
+<img width="1919" height="1043" alt="image" src="https://github.com/user-attachments/assets/174a5031-43a7-46a1-ae5e-6f3b5e2ad76d" />
 
-## Prerequisites
+### **Key Features**
 
-- Python 3.10 or higher.
-- CUDA-compatible GPU (recommended for bfloat16; falls back to CPU).
-- Stable internet for initial model/LoRA downloads.
+* **Lazy-Loaded Adapter Registry:** On-demand downloading and weight-fusing for 11 specialized LoRA adapters (e.g., *Photo-to-Anime*, *Multiple-Angles*, *Light-Restoration*, *Relight*, *Multi-Angle-Lighting*, *Edit-Skin*, *Next-Scene*, *Flat-Log*, *Upscale-Image*, *Upscale2K*, and *Dotted-Illustration*).
+* **Flash Attention 3 (FA3) Acceleration:** Hooks natively into the `QwenDoubleStreamAttnProcessorFA3` processor layer to accelerate cross-attention inference phases while reducing active GPU memory consumption.
+* **Text-Guided Image Editing:** Offers camera angle rotations, shadow removal, uniform studio relighting, skin detail refinement, scene propagation, and 4K upscaling.
+* **Studio SPA Interface:** An interactive single-page application built with modern vanilla web components—featuring an A/B image comparison slider, history filmstrip, quick prompt chips, and drag-and-drop file support.
+* **Smart Aspect Ratio Snapping:** Automatically resizes uploaded images to stay within 1024px while snapping width and height to multiples of 8 to prevent shape mismatch errors during inference.
 
-## Installation
+### **Repository Structure**
 
-1. Clone the repository:
-   ```
-   git clone https://github.com/PRITHIVSAKTHIUR/Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load.git
-   cd Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load
-   ```
+```text
+├── examples/
+│   ├── 1.jpg
+│   ├── 10.jpeg
+│   ├── 11.jpg
+│   ├── 12.jpg
+│   ├── 13.jpg
+│   ├── 14.jpg
+│   ├── 2.jpeg
+│   ├── 4.jpg
+│   ├── 5.jpg
+│   ├── 6.jpg
+│   ├── 7.jpg
+│   ├── 8.jpg
+│   ├── 9.jpg
+│   ├── DI.jpg
+│   └── ELS.jpg
+├── qwenimage/
+│   ├── __init__.py
+│   ├── pipeline_qwenimage_edit_plus.py
+│   ├── qwen_fa3_processor.py
+│   └── transformer_qwenimage.py
+├── app.py
+├── index.html
+├── LICENSE
+├── pre-requirements.txt
+├── pyproject.toml
+├── README.md
+├── requirements.txt
+└── uv.lock
 
-2. Install dependencies:
-   Create a `requirements.txt` file with the following content, then run:
-   ```
-   pip install -r requirements.txt
-   ```
+```
 
-   **requirements.txt content:**
-   ```
-   git+https://github.com/huggingface/accelerate.git
-   git+https://github.com/huggingface/diffusers.git
-   git+https://github.com/huggingface/peft.git
-   huggingface_hub
-   sentencepiece
-   transformers
-   torchvision
-   supervision
-   kernels
-   gradio #gradio@6.3.0
-   spaces
-   torch
-   numpy
-   av
-   ```
+### **Installation and Requirements**
 
-3. Start the application:
-   ```
-   python app.py
-   ```
-   The demo launches at `http://localhost:7860` (or the provided URL if using Spaces).
+To set up the Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load environment locally, configure your system according to the specifications below. A modern CUDA-enabled GPU is required.
 
-## Usage
+* **Python Version:** Python **3.14** or newer is required (`requires-python = ">=3.14"`).
+* **PyTorch Version:** `torch==2.11.0` or above is required for best compatibility.
+* **CUDA Version:** CUDA **13.0** is recommended (`--extra-index-url https://download.pytorch.org/whl/cu130`), matching the environment used on the live Hugging Face demo.
 
-1. **Upload Image**: Select a single image (PIL format, height up to 290px preview).
+#### **Running with `uv` (Recommended)**
 
-2. **Select Adapter**: Dropdown for styles (default: "Photo-to-Anime").
+`uv` is an ultra-fast Python package and project manager written in Rust. It ensures rapid virtual environment setup and exact dependency synchronization based on the `uv.lock` file.
 
-3. **Enter Prompt**: Describe the edit (e.g., "Rotate the camera 45 degrees to the left").
+**Step 1 — Install `uv`**
 
-4. **Configure (Optional)**: Expand "Advanced Settings" for seed, guidance, steps.
+* **macOS / Linux:** `curl -LsSf https://astral.sh/uv/install.sh | sh`
+* **Windows:** `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
-5. **Edit Image**: Click "Edit Image"; outputs the transformed image with seed displayed.
+**Step 2 — Clone the repository**
 
-### Supported Adapters
+```bash
+git clone https://github.com/PRITHIVSAKTHIUR/Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load.git
+cd Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load
 
-| Adapter              | Use Case                          |
-|----------------------|-----------------------------------|
-| Photo-to-Anime      | Style transfer to anime aesthetics |
-| Multiple-Angles     | Camera rotation/view changes     |
-| Light-Restoration   | Shadow removal and relighting    |
-| Relight             | Lighting adjustments             |
-| Multi-Angle-Lighting| Dynamic multi-view lighting      |
-| Edit-Skin           | Skin detail enhancement          |
-| Next-Scene          | Sequential scene transitions     |
-| Upscale-Image       | Resolution upscaling             |
+```
 
-## Examples
+**Step 3 — Initialize the project and install dependencies**
 
-| Input Image    | Prompt Example                                      | Adapter              |
-|----------------|-----------------------------------------------------|----------------------|
-| examples/1.jpg | "Transform into anime."                            | Photo-to-Anime      |
-| examples/5.jpg | "Remove shadows and relight using soft lighting."  | Light-Restoration   |
-| examples/4.jpg | "Use a subtle golden-hour filter."                 | Relight             |
-| examples/2.jpeg| "Rotate the camera 45 degrees to the left."        | Multiple-Angles     |
-| examples/7.jpg | "Light source from the Right Rear."                | Multi-Angle-Lighting|
-| examples/10.jpeg| "Upscale the image."                               | Upscale-Image       |
-| examples/7.jpg | "Light source from the Below."                     | Multi-Angle-Lighting|
-| examples/2.jpeg| "Switch to a top-down right corner view."          | Multiple-Angles     |
-| examples/9.jpg | "Camera moves forward as sunlight breaks through." | Next-Scene          |
-| examples/8.jpg | "Make skin details more prominent and natural."    | Edit-Skin           |
-| examples/6.jpg | "Switch to a bottom-up view."                      | Multiple-Angles     |
-| examples/6.jpg | "Rotate the camera 180 degrees upside down."       | Multiple-Angles     |
-| examples/4.jpg | "Rotate the camera 45 degrees to the right."       | Multiple-Angles     |
-| examples/4.jpg | "Switch to a top-down view."                       | Multiple-Angles     |
-| examples/4.jpg | "Switch to a wide-angle lens."                     | Multiple-Angles     |
+```bash
+uv sync
 
-## Troubleshooting
+```
 
-- **Adapter Loading Errors**: First selection downloads LoRA; check internet/repo. Console logs status.
-- **OOM on GPU**: Reduce steps/resolution; clear cache with `torch.cuda.empty_cache()`. FA3 fallback if incompatible.
-- **Dimension Issues**: Auto-resizes to 1024 max edge (aspect preserved); multiples of 8 enforced.
-- **No Output**: Ensure image uploaded; prompts must be descriptive.
-- **Queue Full**: Increase `max_size` in `demo.queue()`; 300s cache for edits.
-- **Gradio Rendering**: Set `ssr_mode=True` if gradients fail; CSS for container width.
+**Step 4 — Run the script**
 
-## Contributing
+```bash
+uv run app.py
 
-Contributions encouraged! Fork the repo, add adapters to `ADAPTER_SPECS`, or enhance prompts, and submit PRs with tests. Focus areas:
-- More LoRA integrations.
-- Batch/single-step modes.
-- Negative prompt customization.
+```
 
-Repository: [https://github.com/PRITHIVSAKTHIUR/Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load.git](https://github.com/PRITHIVSAKTHIUR/Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load.git)
+---
 
-## License
+#### **Standard PIP Implementation**
 
-Apache License 2.0. See [LICENSE](LICENSE) for details.
+**1. Update Package Manager**
+Upgrade your local package manager:
 
-Built by Prithiv Sakthi. Report issues via the repository.
+```bash
+pip install "pip>=26.2.1"
+
+```
+
+**2. Install Core Dependencies**
+Install the primary deep learning stack, transformer libraries, and core computing utilities listed in `requirements.txt`:
+
+```bash
+pip install -r requirements.txt
+
+```
+
+#### **Core Requirements List (`requirements.txt`)**
+
+```text
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.11.0
+torchvision==0.26.0
+transformers==5.14.1
+accelerate==1.14.0
+diffusers==0.39.0
+peft==0.19.1
+gradio==6.30.0
+av==17.1.0
+spaces>=0.51.3
+huggingface-hub==1.24.0
+kernels>=0.16.0
+
+```
+
+### **Usage**
+
+Once the web server initializes, open your browser to the local address output in your terminal (typically `http://127.0.0.1:7860/`).
+
+1. **Upload Asset:** Drag and drop an image into the main canvas workspace, paste an image from your clipboard, or click the upload icon in the left rail.
+2. **Select Style / LoRA:** Choose your target editing task from the **Style / LoRA** dropdown menu in the right inspector panel. The adapter weights will download lazily on first use.
+3. **Refine Instructions:** Type your instructions inside the prompt field, or click one of the **Quick Prompts** chips to instantly fill it. Press ⌘/Ctrl + Enter or click **Edit Image**.
+4. **Compare & Chain:** Use the **Compare** tool on the left rail to view an A/B slider of the before and after states. Click **Use as Input** to chain multiple edits sequentially.
+
+### **Links and Source**
+
+* **GitHub Repository:** [https://github.com/PRITHIVSAKTHIUR/Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load.git](https://github.com/PRITHIVSAKTHIUR/Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load.git)
+* **Hugging Face Live Space:** [https://huggingface.co/spaces/prithivMLmods/Qwen-Image-Edit-2509-LoRAs-Fast](https://huggingface.co/spaces/prithivMLmods/Qwen-Image-Edit-2509-LoRAs-Fast)
+* **License:** [Apache License 2.0](https://github.com/PRITHIVSAKTHIUR/Qwen-Image-Edit-2509-LoRAs-Fast-Lazy-Load/blob/main/LICENSE)
+* Thanks to **AK** (aka [akhaliq](https://huggingface.co/akhaliq)) for the initial [PR #27](https://huggingface.co/spaces/prithivMLmods/Qwen-Image-Edit-2511-LoRAs-Fast/discussions/27), customization, and motivation.
