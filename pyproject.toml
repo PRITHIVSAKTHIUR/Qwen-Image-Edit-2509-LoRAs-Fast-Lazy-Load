@@ -11,7 +11,7 @@ dependencies = [
     "accelerate==1.16.0",
     "av==19.0.2",
     "diffusers==0.39.0",
-    "gradio==6.30.0",
+    "gradio==6.33.0",
     "huggingface-hub==1.24.0",
     "kernels>=0.16.0",
     "peft==0.22.0",
