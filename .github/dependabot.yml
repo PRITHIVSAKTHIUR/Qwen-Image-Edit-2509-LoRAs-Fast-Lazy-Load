@@ -10,7 +10,3 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
-    ignore:
-      - dependency-name: "torch"
-        versions:
-          - ">=2.12"
