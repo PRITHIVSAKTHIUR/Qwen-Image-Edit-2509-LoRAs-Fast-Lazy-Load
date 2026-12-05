@@ -1,0 +1,18 @@
+# Dependabot configuration for Python dependencies managed by uv.
+
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      uv:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "torch"
+        versions:
+          - ">=2.12"
