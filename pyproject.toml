@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Prithiv Sakthi U R", email = "prithivsakthi676@gmail.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12,<3.15"
 dependencies = [
     "accelerate==1.16.0",
     "av==19.0.2",
