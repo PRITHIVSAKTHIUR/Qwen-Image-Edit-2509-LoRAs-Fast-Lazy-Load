@@ -1,9 +1,10 @@
 """
 Paired with a good language model. Thanks!
 
-FA3 is currently broken on Blackwell (sm_100) GPUs; this module detects that
-at import time and falls back to PyTorch scaled-dot-product attention (SDPA)
-automatically.  The public class name / call signature are unchanged.
+FA3 kernels only exist for Hopper (sm_90). On every other GPU — Blackwell
+(sm_100+) and pre-Hopper cards such as the A10G (sm_86) — this module detects
+that at import time and falls back to PyTorch scaled-dot-product attention
+(SDPA) automatically.  The public class name / call signature are unchanged.
 """
 
 import torch
@@ -16,25 +17,35 @@ from diffusers.models.transformers.transformer_qwenimage import apply_rotary_emb
 # FA3 availability check
 # ---------------------------------------------------------------------------
 
-def _is_blackwell() -> bool:
-    """Return True when the current default CUDA device is an sm_100 (Blackwell) GPU."""
-    if not torch.cuda.is_available():
-        return False
-    cap = torch.cuda.get_device_capability()
-    # Blackwell → compute capability 10.x  (sm_100)
-    return cap[0] >= 10
+def _fa3_block_reason(cap) -> str:
+    """Why FA3 cannot run on this compute capability, or "" when it can.
+
+    `cap` is ``torch.cuda.get_device_capability()`` (a ``(major, minor)`` pair)
+    or ``None`` when CUDA is not visible yet, as on ZeroGPU startup.
+    """
+    if cap is None:
+        return "No CUDA device at import time. Falling back to scaled-dot-product attention (SDPA)."
+    if cap[0] < 9:
+        return (
+            f"FlashAttention-3 needs Hopper (sm_90); this GPU is sm_{cap[0]}{cap[1]}. "
+            "Falling back to scaled-dot-product attention (SDPA)."
+        )
+    if cap[0] >= 10:
+        return (
+            f"FlashAttention-3 is not yet supported on Blackwell (sm_{cap[0]}{cap[1]}). "
+            "Falling back to scaled-dot-product attention (SDPA)."
+        )
+    return ""
 
 
 _fa3_available: bool = False
 _fa3_unavailable_reason: str = ""
 _flash_attn_func = None
 
-if _is_blackwell():
-    _fa3_unavailable_reason = (
-        "FlashAttention-3 is not yet supported on Blackwell (sm_100) GPUs. "
-        "Falling back to scaled-dot-product attention (SDPA)."
-    )
-else:
+_fa3_unavailable_reason = _fa3_block_reason(
+    torch.cuda.get_device_capability() if torch.cuda.is_available() else None
+)
+if not _fa3_unavailable_reason:
     try:
         from kernels import get_kernel
         _k = get_kernel("kernels-community/vllm-flash-attn3")
@@ -231,3 +242,13 @@ class QwenDoubleStreamAttnProcessorFA3:
         txt_attn_out = attn.to_add_out(txt_attn_out)
 
         return img_attn_out, txt_attn_out
+
+
+if __name__ == "__main__":
+    # One runnable check for the gate. Run on the Space image:
+    #   python qwenimage/qwen_fa3_processor.py
+    assert _fa3_block_reason(None), "no CUDA must not enable FA3"
+    assert _fa3_block_reason((8, 6)), "Ampere (A10G, sm_86) must not enable FA3"
+    assert _fa3_block_reason((10, 0)), "Blackwell (sm_100) must not enable FA3"
+    assert _fa3_block_reason((9, 0)) == "", "Hopper (sm_90) must enable FA3"
+    print("fa3 gate OK")

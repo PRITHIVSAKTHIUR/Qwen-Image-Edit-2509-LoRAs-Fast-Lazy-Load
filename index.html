@@ -1100,6 +1100,9 @@ function renderHistory() {
 
 function pushHistory(entry) {
     history.push(entry);
+    // ponytail: fixed cap — each entry holds a full-resolution data URL. Raise it
+    // if you add thumbnailing; drop it if the browser starts eating memory.
+    if (history.length > 24) history.splice(0, history.length - 24);
     historyIdx = history.length - 1;
     renderHistory();
     updateCounts();

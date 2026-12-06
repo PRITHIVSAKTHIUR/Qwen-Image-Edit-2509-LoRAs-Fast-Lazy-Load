@@ -213,7 +213,7 @@ def update_dimensions_on_upload(image):
     else:
         nh = 1024
         nw = int(nh * w / h)
-    return (nw // 8) * 8, (nh // 8) * 8
+    return max(64, (nw // 8) * 8), max(64, (nh // 8) * 8)
 
 
 # ── Gradio Server (Server mode): FastAPI + Gradio queue/API engine ────────────
