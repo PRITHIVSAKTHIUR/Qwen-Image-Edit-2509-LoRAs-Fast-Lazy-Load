@@ -228,7 +228,7 @@ body{
 @keyframes thumbIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 .fs-thumb:hover{border-color:var(--border2);transform:translateY(-2px)}
 .fs-thumb.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(93,63,211,.25)}
-.fs-thumb img{width:100%;height:100%;object-fit:cover}
+.fs-thumb img,.example-thumb-wrap img{width:100%;height:100%;object-fit:cover}
 .fs-badge{
     position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.75);color:#fff;
     padding:1px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;
@@ -283,7 +283,7 @@ body{
     padding:10px 13px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);
     resize:vertical;outline:none;min-height:64px;transition:border-color .2s;line-height:1.55;
 }
-.modern-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(93,63,211,.15)}
+.modern-textarea:focus,.lora-native-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(93,63,211,.15)}
 .modern-textarea::placeholder{color:var(--faint)}
 .modern-textarea.error-flash{
     border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.2)!important;animation:shake .4s ease;
@@ -310,7 +310,6 @@ body{
     background-repeat:no-repeat;background-position:right 11px center;
     cursor:pointer;transition:border-color .2s;color-scheme:dark;
 }
-.lora-native-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(93,63,211,.15)}
 .lora-native-select option{background:var(--panel);color:var(--text)}
 
 .btn-run{
@@ -381,7 +380,6 @@ body{
 .example-card:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(93,63,211,.15)}
 .example-card.loading{opacity:.5;pointer-events:none}
 .example-thumb-wrap{width:96px;flex-shrink:0;background:var(--panel);overflow:hidden}
-.example-thumb-wrap img{width:100%;height:100%;object-fit:cover}
 .example-thumb-placeholder{
     width:100%;height:100%;display:flex;align-items:center;justify-content:center;
     background:var(--panel);color:var(--border2);font-size:10px;
