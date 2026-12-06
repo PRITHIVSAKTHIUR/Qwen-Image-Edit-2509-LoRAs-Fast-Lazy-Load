@@ -3,16 +3,14 @@ import gc
 import gradio as gr
 from gradio import Server
 from fastapi.responses import HTMLResponse
-import numpy as np
 import spaces
 import torch
 import random
 import base64
-import json
 from io import BytesIO
 from PIL import Image
 
-MAX_SEED = np.iinfo(np.int32).max
+MAX_SEED = 2**31 - 1  # np.iinfo(np.int32).max
 LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -28,7 +26,10 @@ if torch.cuda.is_available():
 
 print("Using device:", device)
 
-from diffusers import FlowMatchEulerDiscreteScheduler
+# ponytail: pinned snapshot of diffusers 0.39.0 internals below — the pipeline and
+# transformer are a matched pair. Swap both for `from diffusers import
+# QwenImageEditPlusPipeline` / `diffusers.models.QwenImageTransformer2DModel` together,
+# only after pinning `diffusers==0.39.0` and re-rendering one example to confirm parity.
 from qwenimage.pipeline_qwenimage_edit_plus import QwenImageEditPlusPipeline
 from qwenimage.transformer_qwenimage import QwenImageTransformer2DModel
 from qwenimage.qwen_fa3_processor import QwenDoubleStreamAttnProcessorFA3
@@ -283,8 +284,6 @@ def infer(
             true_cfg_scale=guidance_scale,
         ).images[0]
         return {"image": pil_to_b64_png(result_image), "seed": seed}
-    except Exception as e:
-        raise e
     finally:
         gc.collect()
         torch.cuda.empty_cache()

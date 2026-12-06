@@ -22,8 +22,6 @@ Using a **Lazy Loading** design for LoRA adapters, the system dynamically downlo
 │   ├── 10.jpeg
 │   ├── 11.jpg
 │   ├── 12.jpg
-│   ├── 13.jpg
-│   ├── 14.jpg
 │   ├── 2.jpeg
 │   ├── 4.jpg
 │   ├── 5.jpg
@@ -32,7 +30,6 @@ Using a **Lazy Loading** design for LoRA adapters, the system dynamically downlo
 │   ├── 8.jpg
 │   ├── 9.jpg
 │   ├── DI.jpg
-│   └── ELS.jpg
 ├── qwenimage/
 │   ├── __init__.py
 │   ├── pipeline_qwenimage_edit_plus.py
